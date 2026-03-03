@@ -1,0 +1,125 @@
+// =============================
+//  CONSTRAINTS
+// =============================
+
+CREATE CONSTRAINT user_id IF NOT EXISTS
+FOR (u:User) REQUIRE u.id IS UNIQUE;
+
+CREATE CONSTRAINT movie_id IF NOT EXISTS
+FOR (m:Movie) REQUIRE m.id IS UNIQUE;
+
+CREATE CONSTRAINT series_id IF NOT EXISTS
+FOR (s:Series) REQUIRE s.id IS UNIQUE;
+
+CREATE CONSTRAINT genre_name IF NOT EXISTS
+FOR (g:Genre) REQUIRE g.name IS UNIQUE;
+
+CREATE CONSTRAINT actor_name IF NOT EXISTS
+FOR (a:Actor) REQUIRE a.name IS UNIQUE;
+
+CREATE CONSTRAINT director_name IF NOT EXISTS
+FOR (d:Director) REQUIRE d.name IS UNIQUE;
+
+
+// =============================
+//  USERS
+// =============================
+
+UNWIND range(1,10) AS i
+CREATE (:User {
+  id: i,
+  name: "User" + i,
+  age: 18 + i
+});
+
+
+// =============================
+//  MOVIES
+// =============================
+
+UNWIND range(1,10) AS i
+CREATE (:Movie {
+  id: i,
+  title: "Movie" + i,
+  year: 2000 + i
+});
+
+
+// =============================
+//  SERIES
+// =============================
+
+UNWIND range(1,5) AS i
+CREATE (:Series {
+  id: i,
+  title: "Series" + i,
+  seasons: i
+});
+
+
+// =============================
+//  GENRES
+// =============================
+
+CREATE (:Genre {name: "Action"});
+CREATE (:Genre {name: "Drama"});
+CREATE (:Genre {name: "Comedy"});
+CREATE (:Genre {name: "Sci-Fi"});
+CREATE (:Genre {name: "Horror"});
+
+
+// =============================
+//  ACTORS
+// =============================
+
+CREATE (:Actor {name: "Actor1"});
+CREATE (:Actor {name: "Actor2"});
+CREATE (:Actor {name: "Actor3"});
+CREATE (:Actor {name: "Actor4"});
+CREATE (:Actor {name: "Actor5"});
+
+
+// =============================
+//  DIRECTORS
+// =============================
+
+CREATE (:Director {name: "Director1"});
+CREATE (:Director {name: "Director2"});
+CREATE (:Director {name: "Director3"});
+
+
+// =============================
+//  RELATIONSHIPS
+// =============================
+
+// Filmes → Gênero
+MATCH (m:Movie), (g:Genre)
+WHERE m.id <= 5 AND g.name = "Action"
+CREATE (m)-[:IN_GENRE]->(g);
+
+// Atores → Filmes
+MATCH (a:Actor), (m:Movie)
+WHERE m.id <= 5
+CREATE (a)-[:ACTED_IN]->(m);
+
+// Diretores → Filmes
+MATCH (d:Director), (m:Movie)
+WHERE m.id <= 5
+CREATE (d)-[:DIRECTED]->(m);
+
+// Usuários → WATCHED
+MATCH (u:User), (m:Movie)
+WHERE u.id <= 5 AND m.id <= 5
+CREATE (u)-[:WATCHED {rating: 3 + (u.id % 3)}]->(m);
+
+
+
+
+// =============================
+//   PREVIEW(FULL)
+// =============================
+
+
+MATCH (n)-[r]->(m)
+RETURN n,r,m
+LIMIT 200;
